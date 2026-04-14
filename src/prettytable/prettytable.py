@@ -2017,8 +2017,6 @@ class PrettyTable:
         if isinstance(value, int) and not isinstance(value, bool):
             if field in self._int_format:
                 return (f"%{self._int_format[field]}d") % value
-            elif field in self._float_format:
-                return (f"%{self._float_format[field]}f") % float(value)
         elif isinstance(value, float) and field in self._float_format:
             return (f"%{self._float_format[field]}f") % value
 
