@@ -1,0 +1,64 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: jazzband/prettytable
+- Local repo: /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo  (read & edit files here)
+- Docker container: bugbash-a00effb9  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Integer values are getting decimal points after upgrading
+
+Hi, I just updated prettytable to the latest version and noticed something weird with my tables. I have a dataset that includes both whole numbers and decimal numbers in different columns. I've been using `float_format` to make my decimal columns look nicer (like showing two decimal places).
+
+Previously when I set `float_format` on the whole table (not per-column), only my columns with decimal values would get formatted with decimal places. My integer columns (things like counts, IDs, populations) would just show as regular numbers — `42`, `1295`, etc.
+
+But now after updating, ALL my number columns are showing decimal places. So instead of seeing `42` in my Count column, I'm seeing `42.00`. Same for a Population column — instead of `1158259`, I get `1158259.00`. It makes the table wider than it needs to be and looks wrong for data that's supposed to be whole numbers.
+
+Here's roughly what I'm doing:
+
+```python
+from prettytable import PrettyTable
+
+table = PrettyTable(["Name", "Count", "Rating"])
+table.add_row(["Alice", 42, 3.7])
+table.add_row(["Bob", 7, 9.1])
+table.float_format = ".2"
+print(table)
+```
+
+I expected the Rating column to show `3.70` and `9.10`, and the Count column to stay as `42` and `7`. Instead Count is showing `42.00` and `7.00`.
+
+This only happens when I set `float_format` as a string (applying to all columns). If I set it per-column like `table.float_format = {"Rating": ".2"}` then it works fine — integer columns are left alone.
+
+I'm on Python 3.10, Linux. Not sure if this is related to some dependency update or something. Maybe there's a type detection issue? It almost seems like integers are being treated as floats now when the format is applied broadly.
+
+This is kind of a breaking change for me since I have reports that depend on the column widths staying consistent. Would appreciate a fix or at least a workaround!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-a00effb9 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-a00effb9 bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-a00effb9 bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

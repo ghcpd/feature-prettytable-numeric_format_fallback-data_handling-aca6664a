@@ -1,0 +1,1207 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `9d25f616-2ea5-40d5-9efc-91cb3918353f`  
+> - **Started:** 4/14/2026, 11:09:04 AM  
+> - **Duration:** 2m 26s  
+> - **Exported:** 4/14/2026, 11:11:31 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_9eee4789.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief and repo context first so I can make the right change in one pass.
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_9eee4789.txt.**
+
+/tmp/prompt_9eee4789.txt
+
+<details>
+<summary>65 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: jazzband/prettytable
+7. - Local repo: /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo  (read & edit files here)
+8. - Docker container: bugbash-a00effb9  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Integer values are getting decimal points after upgrading
+12. 
+13. Hi, I just updated prettytable to the latest version and noticed something weird with my tables. I have a dataset that includes both whole numbers and decimal numbers in different columns. I've been using `float_format` to make my decimal columns look nicer (like showing two decimal places).
+14. 
+15. Previously when I set `float_format` on the whole table (not per-column), only my columns with decimal values would get formatted with decimal places. My integer columns (things like counts, IDs, populations) would just show as regular numbers — `42`, `1295`, etc.
+16. 
+17. But now after updating, ALL my number columns are showing decimal places. So instead of seeing `42` in my Count column, I'm seeing `42.00`. Same for a Population column — instead of `1158259`, I get `1158259.00`. It makes the table wider than it needs to be and looks wrong for data that's supposed to be whole numbers.
+18. 
+19. Here's roughly what I'm doing:
+20. 
+21. ```python
+22. from prettytable import PrettyTable
+23. 
+24. table = PrettyTable(["Name", "Count", "Rating"])
+25. table.add_row(["Alice", 42, 3.7])
+26. table.add_row(["Bob", 7, 9.1])
+27. table.float_format = ".2"
+28. print(table)
+29. ```
+30. 
+31. I expected the Rating column to show `3.70` and `9.10`, and the Count column to stay as `42` and `7`. Instead Count is showing `42.00` and `7.00`.
+32. 
+33. This only happens when I set `float_format` as a string (applying to all columns). If I set it per-column like `table.float_format = {"Rating": ".2"}` then it works fine — integer columns are left alone.
+34. 
+35. I'm on Python 3.10, Linux. Not sure if this is related to some dependency update or something. Maybe there's a type detection issue? It almost seems like integers are being treated as floats now when the format is applied broadly.
+36. 
+37. This is kind of a breaking change for me since I have reports that depend on the column widths staying consistent. Would appreciate a fix or at least a workaround!
+38. 
+39. ## Setup (if needed)
+40. ```bash
+41. docker exec bugbash-a00effb9 bash -c "cd /repo && pip install -e ."
+42. ```
+43. 
+44. ## Testing
+45. Files are bind-mounted — edits in /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo are immediately visible
+46. in the container. No sync step is needed.
+47. ```bash
+48. docker exec bugbash-a00effb9 bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite -xvs"
+49. ```
+50. 
+51. ## Workflow
+52. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo.
+53.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+54. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+55. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo.
+56. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+57.    docker exec bugbash-a00effb9 bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite -xvs"
+58. 5. **Iterate** until all tests pass.
+59. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo && git diff` to output the final patch.
+60. 
+61. IMPORTANT:
+62. - Only modify files necessary to fix the bug.
+63. - Do NOT refactor or change unrelated code.
+64. - Ensure ALL existing tests still pass.
+65.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `bash`
+
+**Check worktree status**
+
+$ git --no-pager status --short
+
+```
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### 💬 Copilot
+
+I found the issue brief; now I’m tracing the formatting path in the library code to isolate where table-wide `float_format` starts touching integers.
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo**
+
+"src/**/*.py" in /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo
+
+```
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/__main__.py
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/__init__.py
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/colortable.py
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/_version.py
+```
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "float_format|int_format|format",
+  "path": "/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (37.5 KB). Saved to: /tmp/copilot-tool-output-1776164971589-pkmxrl.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/colortable.py:40:        self.default_color = Theme.format_code(default_color)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/colortable.py:42:        self.vertical_color = Theme.format_code(vertical_color)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/sr
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "float_format",
+  "path": "/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py",
+  "output_mode": "content",
+  "-n": true,
+  "C": 3
+}
+```
+
+</details>
+
+<details>
+<summary>31 lines</summary>
+
+```
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:149:    float_format: str | dict[str, str] | None
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:217:    _float_format: dict[str, str]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:270:        float_format - controls formatting of floating point data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:333:            "float_format",
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:373:        self._float_format: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:374:        self._float_format.callback = self._remove_custom_format_callback
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:497:            "float_format",
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:610:        elif option == "float_format":
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:611:            self._validate_float_format(option, val)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:714:    def _validate_float_format(self, name, val):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1260:    def float_format(self) -> dict[str, str]:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1264:        float_format - floating point format string"""
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1265:        return self._float_format
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1267:    @float_format.setter
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1268:    def float_format(self, val: str | dict[str, str] | None) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1270:            self._validate_option("float_format", val)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1272:                self._float_format[field] = val
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1275:                self._validate_option("float_format", fval)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1276:                self._float_format[field] = fval
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1278:            self._float_format.clear()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1284:        _int_format, or _float_format dictionaries, and removes the corresponding
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1299:        dictionary, and removes the corresponding entries from _float_format,
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1307:        if field_name in self._float_format:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1308:            del self._float_format[field_name]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2020:            elif field in self._float_format:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2021:                return (f"%{self._float_format[field]}f") % float(value)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2022:        elif isinstance(value, float) and field in self._float_format:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2023:            return (f"%{self._float_format[field]}f") % value
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2212:        float_format - controls formatting of floating point data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2715:        float_format - controls formatting of floating point data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2929:        float_format - controls formatting of floating point data
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "int_format",
+  "path": "/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py",
+  "output_mode": "content",
+  "-n": true,
+  "C": 3
+}
+```
+
+</details>
+
+<details>
+<summary>29 lines</summary>
+
+```
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:148:    int_format: str | dict[str, str] | None
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:216:    _int_format: dict[str, str]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:269:        int_format - controls formatting of integer data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:332:            "int_format",
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:370:        self._int_format: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:371:        self._int_format.callback = self._remove_custom_format_callback
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:496:            "int_format",
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:608:        elif option == "int_format":
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:609:            self._validate_int_format(option, val)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:704:    def _validate_int_format(self, name, val):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1239:    def int_format(self) -> dict[str, str]:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1243:        int_format - integer format string"""
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1244:        return self._int_format
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1246:    @int_format.setter
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1247:    def int_format(self, val: str | dict[str, str] | None) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1249:            self._validate_option("int_format", val)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1251:                self._int_format[field] = val
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1254:                self._validate_option("int_format", fval)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1255:                self._int_format[field] = fval
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1257:            self._int_format.clear()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1284:        _int_format, or _float_format dictionaries, and removes the corresponding
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1300:        _int_format, and _none_format if they exist.
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1309:        if field_name in self._int_format:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1310:            del self._int_format[field_name]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2018:            if field in self._int_format:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2019:                return (f"%{self._int_format[field]}d") % value
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2211:        int_format - controls formatting of integer data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2714:        int_format - controls formatting of integer data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2928:        int_format - controls formatting of integer data
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "_format_|format_value|_format",
+  "path": "/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py",
+  "output_mode": "content",
+  "-n": true,
+  "C": 2,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (25.6 KB). Saved to: /tmp/copilot-tool-output-1776164980612-ylws7m.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:148:    int_format: str | dict[str, str] | None
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:149:    float_format: str | dict[str, str] | None
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:150
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py (lines 2008-2026)
+
+<details>
+<summary>19 lines</summary>
+
+```
+2008.             "Must be one of: text, html, json, csv, latex, mediawiki or rst"
+2009.         )
+2010.         raise ValueError(msg)
+2011. 
+2012.     ##############################
+2013.     # MISC PRIVATE METHODS       #
+2014.     ##############################
+2015. 
+2016.     def _format_value(self, field: str, value: Any) -> str:
+2017.         if isinstance(value, int) and not isinstance(value, bool):
+2018.             if field in self._int_format:
+2019.                 return (f"%{self._int_format[field]}d") % value
+2020.             elif field in self._float_format:
+2021.                 return (f"%{self._float_format[field]}f") % float(value)
+2022.         elif isinstance(value, float) and field in self._float_format:
+2023.             return (f"%{self._float_format[field]}f") % value
+2024. 
+2025.         formatter = self._custom_format.get(field, (lambda f, v: str(v)))
+2026.         return formatter(field, value)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py (lines 1238-1279)
+
+<details>
+<summary>42 lines</summary>
+
+```
+1238.     @property
+1239.     def int_format(self) -> dict[str, str]:
+1240.         """Controls formatting of integer data
+1241.         Arguments:
+1242. 
+1243.         int_format - integer format string"""
+1244.         return self._int_format
+1245. 
+1246.     @int_format.setter
+1247.     def int_format(self, val: str | dict[str, str] | None) -> None:
+1248.         if isinstance(val, str):
+1249.             self._validate_option("int_format", val)
+1250.             for field in self._field_names:
+1251.                 self._int_format[field] = val
+1252.         elif isinstance(val, dict) and val:
+1253.             for field, fval in val.items():
+1254.                 self._validate_option("int_format", fval)
+1255.                 self._int_format[field] = fval
+1256.         else:
+1257.             self._int_format.clear()
+1258. 
+1259.     @property
+1260.     def float_format(self) -> dict[str, str]:
+1261.         """Controls formatting of floating point data
+1262.         Arguments:
+1263. 
+1264.         float_format - floating point format string"""
+1265.         return self._float_format
+1266. 
+1267.     @float_format.setter
+1268.     def float_format(self, val: str | dict[str, str] | None) -> None:
+1269.         if isinstance(val, str):
+1270.             self._validate_option("float_format", val)
+1271.             for field in self._field_names:
+1272.                 self._float_format[field] = val
+1273.         elif isinstance(val, dict) and val:
+1274.             for field, fval in val.items():
+1275.                 self._validate_option("float_format", fval)
+1276.                 self._float_format[field] = fval
+1277.         else:
+1278.             self._float_format.clear()
+1279.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py (lines 700-724)
+
+<details>
+<summary>25 lines</summary>
+
+```
+700.         except AssertionError:
+701.             msg = f"Invalid value for {name}. Must be True or False."
+702.             raise ValueError(msg)
+703. 
+704.     def _validate_int_format(self, name, val):
+705.         if val == "":
+706.             return
+707.         try:
+708.             assert isinstance(val, str)
+709.             assert val.isdigit()
+710.         except AssertionError:
+711.             msg = f"Invalid value for {name}. Must be an integer format string."
+712.             raise ValueError(msg)
+713. 
+714.     def _validate_float_format(self, name, val):
+715.         if val == "":
+716.             return
+717.         try:
+718.             assert isinstance(val, str)
+719.             assert "." in val
+720.             bits = val.split(".")
+721.             assert len(bits) <= 2
+722.             assert bits[0] == "" or bits[0].isdigit()
+723.             assert (
+724.                 bits[1] == ""
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### 💬 Copilot
+
+I’ve narrowed it down: the formatter explicitly converts `int` values through `float_format` whenever a field has a float spec, and the table-wide string setter applies that spec to every field. I’m checking whether there’s existing type metadata to preserve intended mixed-column behavior cleanly.
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "_field_types|field_type|column.*type|_align\\b|_rows",
+  "path": "/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py",
+  "output_mode": "content",
+  "-n": true,
+  "C": 2,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>79 lines</summary>
+
+```
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:195:    _align: dict[str, AlignType]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:310:        self._rows: list[RowType] = []
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:379:        self._align: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:380:        self._align[BASE_ALIGN_VALUE] = "c"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:381:        self._align.callback = self._align_callback
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:517:            return len(self._rows)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:529:            for row in self._rows[index]:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:532:            new.add_row(self._rows[index])
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:645:        if self._rows:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:647:                assert len(val) == len(self._rows[0])
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:651:                    f"(actual) {len(val)}!={len(self._rows[0])} (expected)"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:676:    def _validate_align(self, val):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:787:        return self._rows[:]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:848:        if self._align and old_names:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:850:                self._align[new_name] = self._align[old_name]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:852:                if old_name not in self._align:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:853:                    self._align.pop(old_name)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:854:        elif self._align:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:856:                self._align[field_name] = self._align[BASE_ALIGN_VALUE]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:880:        self._validate_align(new_value)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:888:        return self._align
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:894:                self._align = {BASE_ALIGN_VALUE: val}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:897:                    self._align[field] = val
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:900:                self._align[field] = fval
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:903:                self._align[field] = "c"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:905:            self._align = {BASE_ALIGN_VALUE: "c"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1836:    def add_rows(self, rows: Sequence[RowType], *, divider: bool = False) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1868:        self._rows.append(list(row))
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1878:        if row_index > len(self._rows) - 1:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1881:                f"table only has {len(self._rows)} rows"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1884:        del self._rows[row_index]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1911:        if len(self._rows) in (0, len(column)):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1912:            self._validate_align(align)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1915:            self._align[fieldname] = align
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1918:                if len(self._rows) < i + 1:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1919:                    self._rows.append([])
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1921:                self._rows[i].append(column[i])
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1925:                f"{len(self._rows)}"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1934:        self._align[fieldname] = self._kwargs["align"] or "c"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1936:        for i, row in enumerate(self._rows):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1957:        for row in self._rows:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1960:    def clear_rows(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1963:        self._rows = []
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1970:        self._rows = []
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2069:                    if self._align[fieldname] in ("l", "r"):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2133:    def _get_rows(self, options: OptionsType) -> list[RowType]:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2142:            rows = self._rows[options["start"] : options["end"]]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2144:            rows = self._rows
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2186:    def _format_rows(self, rows: list[RowType]) -> list[list[str]]:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2253:        rows = self._get_rows(options)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2257:        formatted_rows = self._format_rows(rows)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2260:        self._compute_widths(formatted_rows, options)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2289:        for row, divider in zip(formatted_rows[:-1], dividers[:-1]):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2293:        if formatted_rows:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2296:                    formatted_rows[-1],
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2339:                if self._align[field] in ("l", "c"):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2341:                if self._align[field] in ("c", "r"):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2427:                + self._justify(fieldname, width, self._align[field])
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2520:                    + self._justify(line, width, self._align[field])
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2639:        rows = self._format_rows(self._get_rows(options))
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2680:        rows = self._get_rows(options)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2783:        rows = self._get_rows(options)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2784:        formatted_rows = self._format_rows(rows)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2785:        for row in formatted_rows:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2873:        rows = self._get_rows(options)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2874:        formatted_rows = self._format_rows(rows)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2876:            {"l": "left", "r": "right", "c": "center"}[self._align[field]]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2883:        for row in formatted_rows:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2954:        alignments = "".join([self._align[field] for field in wanted_fields])
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2964:        rows = self._get_rows(options)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2965:        formatted_rows = self._format_rows(rows)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2966:        for row in formatted_rows:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2986:        wanted_alignments = [self._align[field] for field in wanted_fields]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:3017:        rows = self._get_rows(options)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:3018:        formatted_rows = self._format_rows(rows)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:3019:        for row in formatted_rows:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:3080:        rows = self._get_rows(options)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:3081:        formatted_rows = self._format_rows(rows)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:3082:        for row in formatted_rows:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "custom_format|ObservableDict|_style|_options",
+  "path": "/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py",
+  "output_mode": "content",
+  "-n": true,
+  "C": 2,
+  "head_limit": 120
+}
+```
+
+</details>
+
+<details>
+<summary>100 lines</summary>
+
+```
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:96:class ObservableDict(dict[str, Any]):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:150:    custom_format: (
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:163:    header_style: HeaderStyleType
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:211:    _header_style: HeaderStyleType
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:218:    _custom_format: dict[str, Callable[[str, Any], str]]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:241:    _style: TableStyle | None
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:260:        header_style - stylisation to apply to field names in header
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:271:        custom_format - controls formatting of any column using callable
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:312:        self._style = None
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:315:        self._options = [
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:334:            "custom_format",
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:345:            "header_style",
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:367:        self._none_format: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:368:        self._none_format.callback = self._remove_custom_format_callback
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:370:        self._int_format: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:371:        self._int_format.callback = self._remove_custom_format_callback
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:373:        self._float_format: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:374:        self._float_format.callback = self._remove_custom_format_callback
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:376:        self._custom_format: dict[str, Callable[[str, Any], str]] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:377:        self._custom_format.callback = self._custom_format_callback
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:379:        self._align: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:383:        self._valign: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:386:        self._max_width: dict[str, int | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:389:        self._min_width: dict[str, int | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:398:        for option in self._options:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:419:        self._header_style = kwargs["header_style"] or None
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:498:            "custom_format",
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:526:        for attr in self._options:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:561:    # Secondly, in the _get_options method, where keyword arguments are mixed with
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:606:        elif option == "header_style":
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:607:            self._validate_header_style(val)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:612:        elif option == "custom_format":
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:669:    def _validate_header_style(self, val):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1167:    def header_style(self) -> HeaderStyleType:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1172:        header_style - stylisation to apply to field names in header
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1174:        return self._header_style
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1176:    @header_style.setter
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1177:    def header_style(self, val: HeaderStyleType) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1178:        self._validate_header_style(val)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1179:        self._header_style = val
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1280:    def _remove_custom_format_callback(self, field_name, old_value, new_value):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1285:        entry from _custom_format if it exists.
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1292:        if field_name in self._custom_format:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1293:            del self._custom_format[field_name]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1295:    def _custom_format_callback(self, field_name, old_value, new_value):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1296:        """Callback to remove std formats when a field is removed from custom_format.
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1298:        This callback is triggered when a field is removed from _custom_format
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1315:    def custom_format(self) -> dict[str, Callable[[str, Any], str]]:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1319:        custom_format - Dictionary of field_name and callable"""
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1320:        return self._custom_format
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1322:    @custom_format.setter
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1323:    def custom_format(
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1339:            self._custom_format.clear()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1343:                self._custom_format[field] = fval
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1347:                self._custom_format[field] = val
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1349:            msg = "The custom_format property need to be a dictionary or callable"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1689:    def _get_options(self, kwargs: Mapping[str, Any]) -> OptionsType:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1691:        for option in self._options:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1703:    def set_style(self, style: TableStyle) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1704:        self._set_default_style()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1705:        self._style = style
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1707:            self._set_msword_style()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1709:            self._set_columns_style()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1711:            self._set_markdown_style()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1713:            self._set_orgmode_style()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1715:            self._set_double_border_style()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1717:            self._set_single_border_style()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1719:            self._set_rst_style()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1721:            self._set_random_style()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1726:    def _set_orgmode_style(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1729:    def _set_markdown_style(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1740:    def _set_rst_style(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1753:    def _set_default_style(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1775:    def _set_msword_style(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1784:    def _set_columns_style(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1791:    def _set_double_border_style(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1804:    def _set_single_border_style(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:1817:    def _set_random_style(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2025:        formatter = self._custom_format.get(field, (lambda f, v: str(v)))
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2067:                if self._style == TableStyle.MARKDOWN:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2213:        custom_format - controls formatting of any column using callable
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2243:        options = self._get_options(kwargs)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2266:            if self._style != TableStyle.MARKDOWN:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2413:            if self._header_style == "cap":
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2415:            elif self._header_style == "title":
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2417:            elif self._header_style == "upper":
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2419:            elif self._header_style == "lower":
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2451:                header_options = {
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2455:                bits.append(self._stringify_hrule(header_options))  # type: ignore[arg-type]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2624:        options = self._get_options(kwargs)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2625:        csv_options = {
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2629:        csv_writer = csv.writer(csv_buffer, **csv_options)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2664:        options = self._get_options(kwargs)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2665:        json_options: dict[str, Any] = {
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2670:        json_options.update(
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2689:        return json.dumps(objects, **json_options)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2716:        custom_format - controls formatting of any column using callable
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2733:        options = self._get_options(kwargs)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:2936:        options = self._get_options(kwargs)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py:3053:        options = self._get_options(kwargs)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 15s</sub>
+
+### 💬 Copilot
+
+I’m checking the recent history around `_format_value` before patching, just to confirm this is a regression and not an intentional contract change.
+
+---
+
+<sub>⏱️ 1m 15s</sub>
+
+### ✅ `bash`
+
+**Inspect history around formatter**
+
+$ git --no-pager log --oneline -n 20 -- src/prettytable/prettytable.py && printf '\n---\n' && git --no-pager blame -L 2016,2023 src/prettytable/prettytable.py
+
+<details>
+<summary>11 lines</summary>
+
+```
+894a839 Initial commit
+
+---
+^894a839 (Copilot CLI 2026-04-14 11:08:51 +0000 2016)     def _format_value(self, field: str, value: Any) -> str:
+^894a839 (Copilot CLI 2026-04-14 11:08:51 +0000 2017)         if isinstance(value, int) and not isinstance(value, bool):
+^894a839 (Copilot CLI 2026-04-14 11:08:51 +0000 2018)             if field in self._int_format:
+^894a839 (Copilot CLI 2026-04-14 11:08:51 +0000 2019)                 return (f"%{self._int_format[field]}d") % value
+^894a839 (Copilot CLI 2026-04-14 11:08:51 +0000 2020)             elif field in self._float_format:
+^894a839 (Copilot CLI 2026-04-14 11:08:51 +0000 2021)                 return (f"%{self._float_format[field]}f") % float(value)
+^894a839 (Copilot CLI 2026-04-14 11:08:51 +0000 2022)         elif isinstance(value, float) and field in self._float_format:
+^894a839 (Copilot CLI 2026-04-14 11:08:51 +0000 2023)             return (f"%{self._float_format[field]}f") % value
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 15s</sub>
+
+### ✅ `bash`
+
+**Search commit introducing int float fallback**
+
+$ git --no-pager log -S 'elif field in self._float_format' --oneline -- src/prettytable/prettytable.py
+
+```
+894a839 Initial commit
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 31s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed the behavior comes directly from `_format_value`, not some downstream renderer. Next I’m making the smallest fix and adding coverage around the table-wide `float_format` case that regressed.
+
+---
+
+<sub>⏱️ 1m 31s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "float_format|int_format|custom_format",
+  "path": "/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "C": 2,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>82 lines</summary>
+
+```
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:136:    def test_replace_custom_format_with_none(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:138:        table.custom_format = {"Field 2": lambda f, v: f"'{v}'"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:149:    def test_replace_custom_format_with_none_dict(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:151:        table.custom_format = {"Field 2": lambda f, v: f"'{v}'"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:425:        city_data.int_format = "4"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:426:        city_data.float_format = "2.2"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:447:        city_data.int_format["Area"] = "6"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:448:        city_data.float_format["Annual Rainfall"] = "6.2"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:449:        city_data.int_format["Population"] = "10"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:466:        city_data.int_format = {"Area": "6"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:467:        city_data.float_format = {"Annual Rainfall": "6.2"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:468:        city_data.int_format = {"Population": "10"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:660:    def test_no_blank_lines_with_int_format(self, city_data: PrettyTable) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:662:        city_data.int_format = "04"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:665:    def test_all_lengths_equal_with_int_format(self, city_data: PrettyTable) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:667:        city_data.int_format = "04"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:670:    def test_no_blank_lines_with_float_format(self, city_data: PrettyTable) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:672:        city_data.float_format = "6.2"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:675:    def test_all_lengths_equal_with_float_format(self, city_data: PrettyTable) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:677:        city_data.float_format = "6.2"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:947:        float_pt.float_format = ""
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:959:        float_pt.float_format = ".0"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:963:        float_pt.float_format = ".5"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:974:        float_pt.float_format = "06.2"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1084:    def test_set_int_format(self, city_data: PrettyTable) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1085:        city_data.int_format = {"Population": "20"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1100:    def test_set_int_format_overwrite_dict(self, city_data: PrettyTable) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1101:        city_data.custom_format = {"Population": lambda f, v: f"'{v}'"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1102:        city_data.int_format = {"Population": "20"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1117:    def test_set_int_format_overwrite(self, city_data: PrettyTable) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1118:        city_data.custom_format = {"Population": lambda f, v: f"'{v}'"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1119:        city_data.int_format = "20"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1133:    def test_set_float_format(self, city_data: PrettyTable) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1134:        city_data.float_format = {"Annual Rainfall": "4.2"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1149:    def test_set_float_format_overwrite_dict(self, city_data: PrettyTable) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1150:        city_data.custom_format = {"Annual Rainfall": lambda f, v: f"'{v}'"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1151:        city_data.float_format = {"Annual Rainfall": "4.2"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1166:    def test_set_float_format_overwrite(self, city_data: PrettyTable) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1167:        city_data.custom_format = {"Annual Rainfall": lambda f, v: f"'{v}'"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1168:        city_data.float_format = "4.2"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1183:    def test_set_custom_format(self, city_data: PrettyTable) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1184:        city_data.custom_format = {"Annual Rainfall": lambda f, v: f"{v:.2f}"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1312:        table.add_column("int_format", [7, 0, -42])
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1313:        table.add_column("float_format", [3.14159, 10.0, -2.71828])
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1314:        table.add_column("custom_format", [1234, 0, -5678])
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1315:        table.int_format["int_format"] = "05"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1316:        table.float_format["float_format"] = ".1"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1317:        table.custom_format["custom_format"] = lambda f, v: f"{v:,}"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1319:            "Name,int_format,float_format,custom_format\r\n"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1405:    def test_init_custom_format_is_empty(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1407:        assert table.custom_format == {}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1409:    def test_init_custom_format_set_value(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1411:            custom_format={"col1": (lambda col_name, value: f"{value:.2}")}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1413:        assert len(table.custom_format) == 1
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1415:    def test_init_custom_format_throw_error_is_not_callable(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1417:            PrettyTable(custom_format={"col1": "{:.2}"})
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1419:        assert "Invalid value for custom_format.col1. Must be a function." in str(
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1423:    def test_can_set_custom_format_from_property_setter(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1425:        table.custom_format = {"col1": (lambda col_name, value: f"{value:.2}")}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1426:        assert len(table.custom_format) == 1
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1428:    def test_set_custom_format_to_none_set_empty_dict(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1430:        table.custom_format = None
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1431:        assert isinstance(table.custom_format, dict)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1433:    def test_set_custom_format_invalid_type_throw_error(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1436:            table.custom_format = "Some String"  # type: ignore[assignment]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1437:        assert "The custom_format property need to be a dictionary or callable" in str(
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1441:    def test_use_custom_formatter_for_int(self, city_data: PrettyTable) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1442:        city_data.custom_format["Annual Rainfall"] = lambda n, v: f"{v:.2f}"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1457:    def test_custom_format_multi_type(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1461:        table.custom_format["col_date"] = lambda f, v: v.strftime("%d %b %Y")
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1462:        table.custom_format["col_float"] = lambda f, v: f"{v:.3f}"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1463:        table.custom_format["col_int"] = lambda f, v: f"{v:,}"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1473:    def test_custom_format_multi_type_using_on_function(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1487:        table.custom_format = my_format
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1498:        city_data.float_format = "6.2"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1499:        city_data.int_format = "10"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1500:        city_data.custom_format["Annual Rainfall"] = lambda f, v: f"+++{v:.4f}+++"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1516:        city_data.float_format = "6.2"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1517:        city_data.int_format = "10"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1518:        city_data.custom_format = {"Annual Rainfall": lambda f, v: f"+++{v:.4f}+++"}
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1864:    def test_table_float_formatting_on_init_wo_columns(self) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/tests/test_prettytable.py:1866:        table = prettytable.PrettyTable(float_format="10.2")
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 33s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline test in container**
+
+$ docker exec bugbash-a00effb9 bash -lc 'cd /repo && python3 -m pytest tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite -xvs'
+
+<details>
+<summary>48 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-7.1.0, lazy-fixtures-1.4.0
+collecting ... collected 1 item
+
+tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite FAILED
+
+=================================== FAILURES ===================================
+_________ TestColumnFormattingfromDict.test_set_float_format_overwrite _________
+
+self = <test_prettytable.TestColumnFormattingfromDict object at 0x754eeaf7e620>
+city_data = +-----------+---------+------------+-----------------+
+| City name |   Area  | Population | Annual Rainfall |
++-------....90     |
+|   Perth   | 5386.00 | 1554769.00 |      869.40     |
++-----------+---------+------------+-----------------+
+
+        def test_set_float_format_overwrite(self, city_data: PrettyTable) -> None:
+            city_data.custom_format = {"Annual Rainfall": lambda f, v: f"'{v}'"}
+            city_data.float_format = "4.2"
+>           assert city_data.get_string() == """
+    +-----------+------+------------+-----------------+
+    | City name | Area | Population | Annual Rainfall |
+    +-----------+------+------------+-----------------+
+    |  Adelaide | 1295 |  1158259   |      600.50     |
+    |  Brisbane | 5905 |  1857594   |     1146.40     |
+    |   Darwin  | 112  |   120900   |     1714.70     |
+    |   Hobart  | 1357 |   205556   |      619.50     |
+    |   Sydney  | 2058 |  4336374   |     1214.80     |
+    | Melbourne | 1566 |  3806092   |      646.90     |
+    |   Perth   | 5386 |  1554769   |      869.40     |
+    +-----------+------+------------+-----------------+
+    """.strip()
+E   AssertionError: assert '+-----------...------------+' == '+-----------...------------+'
+E     
+E     - +-----------+------+------------+-----------------+
+E     + +-----------+---------+------------+-----------------+
+E     ?              +++
+E     - | City name | Area | Population | Annual Rainfall |
+E     + | City name |   Area  | Population | Annual Rainfall |
+E     ?              ++      +...
+E     
+E     ...Full output truncated (34 lines hidden), use '-vv' to show
+
+tests/test_prettytable.py:1169: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.08s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 38s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py\n@@\n     def _format_value(self, field: str, value: Any) -> str:\n         if isinstance(value, int) and not isinstance(value, bool):\n             if field in self._int_format:\n                 return (f\"%{self._int_format[field]}d\") % value\n-            elif field in self._float_format:\n-                return (f\"%{self._float_format[field]}f\") % float(value)\n         elif isinstance(value, float) and field in self._float_format:\n             return (f\"%{self._float_format[field]}f\") % value\n \n         formatter = self._custom_format.get(field, (lambda f, v: str(v)))\n         return formatter(field, value)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 1m 53s</sub>
+
+### 💬 Copilot
+
+The fix is in: integers no longer fall through the float formatter. I’m running the regression case plus the full test suite to make sure the change is isolated.
+
+---
+
+<sub>⏱️ 1m 54s</sub>
+
+### ✅ `bash`
+
+**Run targeted regression test**
+
+$ docker exec bugbash-a00effb9 bash -lc 'cd /repo && python3 -m pytest tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite -xvs'
+
+<details>
+<summary>10 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-7.1.0, lazy-fixtures-1.4.0
+collecting ... collected 1 item
+
+tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite PASSED
+
+============================== 1 passed in 0.03s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 55s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-a00effb9 bash -lc 'cd /repo && python3 -m pytest'
+
+<details>
+<summary>23 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0
+rootdir: /repo
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, lazy-fixtures-1.4.0
+collected 334 items
+
+tests/test_colortable.py .............                                   [  3%]
+tests/test_html.py .....................                                 [ 10%]
+tests/test_json.py ...                                                   [ 11%]
+tests/test_latex.py ....                                                 [ 12%]
+tests/test_mediawiki.py ..........                                       [ 15%]
+tests/test_prettytable.py .............................................. [ 29%]
+........................................................................ [ 50%]
+........................................................................ [ 72%]
+....................                                                     [ 78%]
+tests/test_rst.py ......                                                 [ 79%]
+tests/test_sections.py .....                                             [ 81%]
+tests/test_sorting.py ........                                           [ 83%]
+tests/test_style.py .................................................... [ 99%]
+..                                                                       [100%]
+
+============================= 334 passed in 0.71s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 54s</sub>
+
+### ✅ `bash`
+
+**Show source diff**
+
+$ cd /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo && git --no-pager diff -- src/prettytable/prettytable.py
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+index ad72b28..dd735ee 100644
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -2017,8 +2017,6 @@ class PrettyTable:
+         if isinstance(value, int) and not isinstance(value, bool):
+             if field in self._int_format:
+                 return (f"%{self._int_format[field]}d") % value
+-            elif field in self._float_format:
+-                return (f"%{self._float_format[field]}f") % float(value)
+         elif isinstance(value, float) and field in self._float_format:
+             return (f"%{self._float_format[field]}f") % value
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 6s</sub>
+
+### 💬 Copilot
+
+The regression is resolved and the suite is green. I’m grabbing the final repo diff now so the patch matches the requested handoff.
+
+---
+
+<sub>⏱️ 2m 6s</sub>
+
+### ✅ `bash`
+
+**Show final repository diff**
+
+$ cd /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_gpt-5.4_tnv2bd5n/repo && git --no-pager diff
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+index ad72b28..dd735ee 100644
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -2017,8 +2017,6 @@ class PrettyTable:
+         if isinstance(value, int) and not isinstance(value, bool):
+             if field in self._int_format:
+                 return (f"%{self._int_format[field]}d") % value
+-            elif field in self._float_format:
+-                return (f"%{self._float_format[field]}f") % float(value)
+         elif isinstance(value, float) and field in self._float_format:
+             return (f"%{self._float_format[field]}f") % value
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 26s</sub>
+
+### 💬 Copilot
+
+Fixed: table-wide `float_format` no longer forces integer values through float formatting.
+
+The patch removes the integer fallback in `PrettyTable._format_value`, so `float_format` now applies only to actual `float` values unless an `int_format` is set. That restores the expected behavior for mixed numeric tables: counts and IDs stay as `42`/`1158259`, while decimal columns still render as `3.70`/`9.10`.
+
+```diff
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+index ad72b28..dd735ee 100644
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -2017,8 +2017,6 @@ class PrettyTable:
+         if isinstance(value, int) and not isinstance(value, bool):
+             if field in self._int_format:
+                 return (f"%{self._int_format[field]}d") % value
+-            elif field in self._float_format:
+-                return (f"%{self._float_format[field]}f") % float(value)
+         elif isinstance(value, float) and field in self._float_format:
+             return (f"%{self._float_format[field]}f") % value
+```
+
+The previously failing regression test now passes, and the full test suite passes (`334 passed`).
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
