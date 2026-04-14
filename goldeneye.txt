@@ -1,0 +1,1503 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `cec05a50-bbf3-4335-a324-6327f1cab48d`  
+> - **Started:** 4/14/2026, 11:09:04 AM  
+> - **Duration:** 1m 25s  
+> - **Exported:** 4/14/2026, 11:10:29 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_8794d3e8.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### 💬 Copilot
+
+I’m pulling the task details and repo context now.
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_8794d3e8.txt.**
+
+/tmp/prompt_8794d3e8.txt
+
+<details>
+<summary>65 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: jazzband/prettytable
+7. - Local repo: /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo  (read & edit files here)
+8. - Docker container: bugbash-d5e6aa2c  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Integer values are getting decimal points after upgrading
+12. 
+13. Hi, I just updated prettytable to the latest version and noticed something weird with my tables. I have a dataset that includes both whole numbers and decimal numbers in different columns. I've been using `float_format` to make my decimal columns look nicer (like showing two decimal places).
+14. 
+15. Previously when I set `float_format` on the whole table (not per-column), only my columns with decimal values would get formatted with decimal places. My integer columns (things like counts, IDs, populations) would just show as regular numbers — `42`, `1295`, etc.
+16. 
+17. But now after updating, ALL my number columns are showing decimal places. So instead of seeing `42` in my Count column, I'm seeing `42.00`. Same for a Population column — instead of `1158259`, I get `1158259.00`. It makes the table wider than it needs to be and looks wrong for data that's supposed to be whole numbers.
+18. 
+19. Here's roughly what I'm doing:
+20. 
+21. ```python
+22. from prettytable import PrettyTable
+23. 
+24. table = PrettyTable(["Name", "Count", "Rating"])
+25. table.add_row(["Alice", 42, 3.7])
+26. table.add_row(["Bob", 7, 9.1])
+27. table.float_format = ".2"
+28. print(table)
+29. ```
+30. 
+31. I expected the Rating column to show `3.70` and `9.10`, and the Count column to stay as `42` and `7`. Instead Count is showing `42.00` and `7.00`.
+32. 
+33. This only happens when I set `float_format` as a string (applying to all columns). If I set it per-column like `table.float_format = {"Rating": ".2"}` then it works fine — integer columns are left alone.
+34. 
+35. I'm on Python 3.10, Linux. Not sure if this is related to some dependency update or something. Maybe there's a type detection issue? It almost seems like integers are being treated as floats now when the format is applied broadly.
+36. 
+37. This is kind of a breaking change for me since I have reports that depend on the column widths staying consistent. Would appreciate a fix or at least a workaround!
+38. 
+39. ## Setup (if needed)
+40. ```bash
+41. docker exec bugbash-d5e6aa2c bash -c "cd /repo && pip install -e ."
+42. ```
+43. 
+44. ## Testing
+45. Files are bind-mounted — edits in /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo are immediately visible
+46. in the container. No sync step is needed.
+47. ```bash
+48. docker exec bugbash-d5e6aa2c bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite -xvs"
+49. ```
+50. 
+51. ## Workflow
+52. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo.
+53.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+54. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+55. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo.
+56. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+57.    docker exec bugbash-d5e6aa2c bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite -xvs"
+58. 5. **Iterate** until all tests pass.
+59. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo && git diff` to output the final patch.
+60. 
+61. IMPORTANT:
+62. - Only modify files necessary to fix the bug.
+63. - Do NOT refactor or change unrelated code.
+64. - Ensure ALL existing tests still pass.
+65.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `bash`
+
+**Check repo status**
+
+$ git --no-pager status --short && echo '---' && git --no-pager branch --show-current
+
+```
+?? final_prompt.txt
+---
+main
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### 💬 Copilot
+
+I found the regression area; I’m tracing the shared numeric formatting path now.
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `sql`
+
+**Track bugfix todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Track bugfix todo",
+  "query": "CREATE TABLE IF NOT EXISTS todos (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT, status TEXT DEFAULT 'pending', created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP);\nCREATE TABLE IF NOT EXISTS todo_deps (todo_id TEXT, depends_on TEXT, PRIMARY KEY (todo_id, depends_on));\nINSERT OR REPLACE INTO todos (id, title, description, status, updated_at) VALUES ('fix-float-format-regression', 'Fix float format regression', 'Investigate why table-level float_format applies decimal places to integer values and patch the relevant source with tests validation.', 'in_progress', CURRENT_TIMESTAMP);"
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+Executed 3 statement(s):
+
+1. CREATE
+   Schema operation completed successfully.
+
+2. CREATE
+   Schema operation completed successfully.
+
+3. INSERT
+   1 row(s) inserted. Last inserted row ID: 1.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo**
+
+"src/**/*" in /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo
+
+<details>
+<summary>6 matches</summary>
+
+```
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/__main__.py
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/__init__.py
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/py.typed
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/colortable.py
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/_version.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "float_format|int_format|format.*float|isinstance\\(.*float|Decimal",
+  "path": "/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>62 lines</summary>
+
+```
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    int_format: str | dict[str, str] | None
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    float_format: str | dict[str, str] | None
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    _int_format: dict[str, str]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    _float_format: dict[str, str]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        int_format - controls formatting of integer data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        float_format - controls formatting of floating point data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            "int_format",
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            "float_format",
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        self._int_format: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        self._int_format.callback = self._remove_custom_format_callback
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        self._float_format: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        self._float_format.callback = self._remove_custom_format_callback
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            "int_format",
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            "float_format",
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        elif option == "int_format":
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            self._validate_int_format(option, val)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        elif option == "float_format":
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            self._validate_float_format(option, val)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    def _validate_int_format(self, name, val):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    def _validate_float_format(self, name, val):
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    def int_format(self) -> dict[str, str]:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        int_format - integer format string"""
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        return self._int_format
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    @int_format.setter
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    def int_format(self, val: str | dict[str, str] | None) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            self._validate_option("int_format", val)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:                self._int_format[field] = val
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:                self._validate_option("int_format", fval)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:                self._int_format[field] = fval
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            self._int_format.clear()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    def float_format(self) -> dict[str, str]:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        """Controls formatting of floating point data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        float_format - floating point format string"""
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        return self._float_format
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    @float_format.setter
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    def float_format(self, val: str | dict[str, str] | None) -> None:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            self._validate_option("float_format", val)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:                self._float_format[field] = val
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:                self._validate_option("float_format", fval)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:                self._float_format[field] = fval
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            self._float_format.clear()
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        _int_format, or _float_format dictionaries, and removes the corresponding
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        dictionary, and removes the corresponding entries from _float_format,
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        _int_format, and _none_format if they exist.
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        if field_name in self._float_format:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            del self._float_format[field_name]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        if field_name in self._int_format:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            del self._int_format[field_name]
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            if field in self._int_format:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:                return (f"%{self._int_format[field]}d") % value
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            elif field in self._float_format:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:                return (f"%{self._float_format[field]}f") % float(value)
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        elif isinstance(value, float) and field in self._float_format:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:            return (f"%{self._float_format[field]}f") % value
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        int_format - controls formatting of integer data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        float_format - controls formatting of floating point data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        int_format - controls formatting of integer data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        float_format - controls formatting of floating point data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        int_format - controls formatting of integer data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:        float_format - controls formatting of floating point data
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/__main__.py:    summary.float_format = ".2"
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/__main__.py:            if isinstance(val, (int, float)) and not isinstance(val, bool):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py (lines 250-420)
+
+<details>
+<summary>171 lines</summary>
+
+```
+250.         Arguments:
+251. 
+252.         encoding - Unicode encoding scheme used to decode any encoded input
+253.         title - optional table title
+254.         field_names - list or tuple of field names
+255.         fields - list or tuple of field names to include in displays
+256.         start - index of first data row to include in output
+257.         end - index of last data row to include in output PLUS ONE (list slice style)
+258.         header - print a header showing field names (True or False)
+259.         use_header_width - reflect width of header (True or False)
+260.         header_style - stylisation to apply to field names in header
+261.             ("cap", "title", "upper", "lower" or None)
+262.         border - print a border around the table (True or False)
+263.         preserve_internal_border - print a border inside the table even if
+264.             border is disabled (True or False)
+265.         hrules - controls printing of horizontal rules after rows.
+266.             Allowed values: HRuleStyle
+267.         vrules - controls printing of vertical rules between columns.
+268.             Allowed values: VRuleStyle
+269.         int_format - controls formatting of integer data
+270.         float_format - controls formatting of floating point data
+271.         custom_format - controls formatting of any column using callable
+272.         min_table_width - minimum desired table width, in characters
+273.         max_table_width - maximum desired table width, in characters
+274.         min_width - minimum desired field width, in characters
+275.         max_width - maximum desired field width, in characters
+276.         padding_width - number of spaces on either side of column data
+277.             (only used if left and right paddings are None)
+278.         left_padding_width - number of spaces on left hand side of column data
+279.         right_padding_width - number of spaces on right hand side of column data
+280.         vertical_char - single character string used to draw vertical lines
+281.         horizontal_char - single character string used to draw horizontal lines
+282.         horizontal_align_char - single character string used to indicate alignment
+283.         junction_char - single character string used to draw line junctions
+284.         top_junction_char - single character string used to draw top line junctions
+285.         bottom_junction_char -
+286.             single character string used to draw bottom line junctions
+287.         right_junction_char - single character string used to draw right line junctions
+288.         left_junction_char - single character string used to draw left line junctions
+289.         top_right_junction_char -
+290.             single character string used to draw top-right line junctions
+291.         top_left_junction_char -
+292.             single character string used to draw top-left line junctions
+293.         bottom_right_junction_char -
+294.             single character string used to draw bottom-right line junctions
+295.         bottom_left_junction_char -
+296.             single character string used to draw bottom-left line junctions
+297.         sortby - name of field to sort rows by
+298.         sort_key - sorting key function, applied to data points before sorting
+299.         row_filter - filter function applied on rows
+300.         align - default align for each column (None, "l", "c" or "r")
+301.         valign - default valign for each row (None, "t", "m" or "b")
+302.         reversesort - True or False to sort in descending or ascending order
+303.         oldsortslice - Slice rows before sorting in the "old style"
+304.         break_on_hyphens - Whether long lines are broken on hyphens or not, default: True
+305.         """
+306.         self.encoding = kwargs.get("encoding", "UTF-8")
+307. 
+308.         # Data
+309.         self._field_names: list[str] = []
+310.         self._rows: list[RowType] = []
+311.         self._dividers: list[bool] = []
+312.         self._style = None
+313. 
+314.         # Options
+315.         self._options = [
+316.             "title",
+317.             "start",
+318.             "end",
+319.             "fields",
+320.             "header",
+321.             "use_header_width",
+322.             "border",
+323.             "preserve_internal_border",
+324.             "sortby",
+325.             "reversesort",
+326.             "sort_key",
+327.             "row_filter",
+328.             "attributes",
+329.             "format",
+330.             "hrules",
+331.             "vrules",
+332.             "int_format",
+333.             "float_format",
+334.             "custom_format",
+335.             "min_table_width",
+336.             "max_table_width",
+337.             "padding_width",
+338.             "left_padding_width",
+339.             "right_padding_width",
+340.             "vertical_char",
+341.             "horizontal_char",
+342.             "horizontal_align_char",
+343.             "header_horizontal_char",
+344.             "junction_char",
+345.             "header_style",
+346.             "xhtml",
+347.             "print_empty",
+348.             "oldsortslice",
+349.             "top_junction_char",
+350.             "bottom_junction_char",
+351.             "right_junction_char",
+352.             "left_junction_char",
+353.             "top_right_junction_char",
+354.             "top_left_junction_char",
+355.             "bottom_right_junction_char",
+356.             "bottom_left_junction_char",
+357.             "align",
+358.             "valign",
+359.             "max_width",
+360.             "min_width",
+361.             "none_format",
+362.             "escape_header",
+363.             "escape_data",
+364.             "break_on_hyphens",
+365.         ]
+366. 
+367.         self._none_format: dict[str, str | None] = ObservableDict()
+368.         self._none_format.callback = self._remove_custom_format_callback
+369. 
+370.         self._int_format: dict[str, str | None] = ObservableDict()
+371.         self._int_format.callback = self._remove_custom_format_callback
+372. 
+373.         self._float_format: dict[str, str | None] = ObservableDict()
+374.         self._float_format.callback = self._remove_custom_format_callback
+375. 
+376.         self._custom_format: dict[str, Callable[[str, Any], str]] = ObservableDict()
+377.         self._custom_format.callback = self._custom_format_callback
+378. 
+379.         self._align: dict[str, str | None] = ObservableDict()
+380.         self._align[BASE_ALIGN_VALUE] = "c"
+381.         self._align.callback = self._align_callback
+382. 
+383.         self._valign: dict[str, str | None] = ObservableDict()
+384.         self._valign.callback = self._valign_callback
+385. 
+386.         self._max_width: dict[str, int | None] = ObservableDict()
+387.         self._max_width.callback = self._max_width_callback
+388. 
+389.         self._min_width: dict[str, int | None] = ObservableDict()
+390.         self._min_width.callback = self._min_width_callback
+391. 
+392.         self._kwargs = {}
+393.         if field_names:
+394.             self.field_names = field_names
+395.         else:
+396.             self._widths: list[int] = []
+397. 
+398.         for option in self._options:
+399.             if option in kwargs:
+400.                 self._validate_option(option, kwargs[option])
+401.                 self._kwargs[option] = kwargs[option]
+402.             else:
+403.                 kwargs[option] = None
+404.                 self._kwargs[option] = None
+405. 
+406.         self._title = kwargs["title"] or None
+407.         self._start = kwargs["start"] or 0
+408.         self._end = kwargs["end"] or None
+409.         self._fields = kwargs["fields"] or None
+410. 
+411.         if kwargs["header"] in (True, False):
+412.             self._header = kwargs["header"]
+413.         else:
+414.             self._header = True
+415.         if kwargs["use_header_width"] in (True, False):
+416.             self._use_header_width = kwargs["use_header_width"]
+417.         else:
+418.             self._use_header_width = True
+419.         self._header_style = kwargs["header_style"] or None
+420.         if kwargs["border"] in (True, False):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py (lines 1480-1605)
+
+<details>
+<summary>126 lines</summary>
+
+```
+1480.     @top_junction_char.setter
+1481.     def top_junction_char(self, val: str) -> None:
+1482.         val = str(val)
+1483.         self._validate_option("top_junction_char", val)
+1484.         self._top_junction_char = val
+1485. 
+1486.     @property
+1487.     def bottom_junction_char(self) -> str:
+1488.         """The character used when printing table borders to draw bottom line junctions
+1489. 
+1490.         Arguments:
+1491. 
+1492.         bottom_junction_char -
+1493.             single character string used to draw bottom line junctions"""
+1494.         return self._bottom_junction_char or self.junction_char
+1495. 
+1496.     @bottom_junction_char.setter
+1497.     def bottom_junction_char(self, val: str) -> None:
+1498.         val = str(val)
+1499.         self._validate_option("bottom_junction_char", val)
+1500.         self._bottom_junction_char = val
+1501. 
+1502.     @property
+1503.     def right_junction_char(self) -> str:
+1504.         """The character used when printing table borders to draw right line junctions
+1505. 
+1506.         Arguments:
+1507. 
+1508.         right_junction_char -
+1509.             single character string used to draw right line junctions"""
+1510.         return self._right_junction_char or self.junction_char
+1511. 
+1512.     @right_junction_char.setter
+1513.     def right_junction_char(self, val: str) -> None:
+1514.         val = str(val)
+1515.         self._validate_option("right_junction_char", val)
+1516.         self._right_junction_char = val
+1517. 
+1518.     @property
+1519.     def left_junction_char(self) -> str:
+1520.         """The character used when printing table borders to draw left line junctions
+1521. 
+1522.         Arguments:
+1523. 
+1524.         left_junction_char - single character string used to draw left line junctions"""
+1525.         return self._left_junction_char or self.junction_char
+1526. 
+1527.     @left_junction_char.setter
+1528.     def left_junction_char(self, val: str) -> None:
+1529.         val = str(val)
+1530.         self._validate_option("left_junction_char", val)
+1531.         self._left_junction_char = val
+1532. 
+1533.     @property
+1534.     def top_right_junction_char(self) -> str:
+1535.         """
+1536.         The character used when printing table borders to draw top-right line junctions
+1537. 
+1538.         Arguments:
+1539. 
+1540.         top_right_junction_char -
+1541.             single character string used to draw top-right line junctions"""
+1542.         return self._top_right_junction_char or self.junction_char
+1543. 
+1544.     @top_right_junction_char.setter
+1545.     def top_right_junction_char(self, val: str) -> None:
+1546.         val = str(val)
+1547.         self._validate_option("top_right_junction_char", val)
+1548.         self._top_right_junction_char = val
+1549. 
+1550.     @property
+1551.     def top_left_junction_char(self) -> str:
+1552.         """
+1553.         The character used when printing table borders to draw top-left line junctions
+1554. 
+1555.         Arguments:
+1556. 
+1557.         top_left_junction_char -
+1558.             single character string used to draw top-left line junctions"""
+1559.         return self._top_left_junction_char or self.junction_char
+1560. 
+1561.     @top_left_junction_char.setter
+1562.     def top_left_junction_char(self, val: str) -> None:
+1563.         val = str(val)
+1564.         self._validate_option("top_left_junction_char", val)
+1565.         self._top_left_junction_char = val
+1566. 
+1567.     @property
+1568.     def bottom_right_junction_char(self) -> str:
+1569.         """The character used when printing table borders
+1570.            to draw bottom-right line junctions
+1571. 
+1572.         Arguments:
+1573. 
+1574.         bottom_right_junction_char -
+1575.             single character string used to draw bottom-right line junctions"""
+1576.         return self._bottom_right_junction_char or self.junction_char
+1577. 
+1578.     @bottom_right_junction_char.setter
+1579.     def bottom_right_junction_char(self, val: str) -> None:
+1580.         val = str(val)
+1581.         self._validate_option("bottom_right_junction_char", val)
+1582.         self._bottom_right_junction_char = val
+1583. 
+1584.     @property
+1585.     def bottom_left_junction_char(self) -> str:
+1586.         """The character used when printing table borders
+1587.            to draw bottom-left line junctions
+1588. 
+1589.         Arguments:
+1590. 
+1591.         bottom_left_junction_char -
+1592.             single character string used to draw bottom-left line junctions"""
+1593.         return self._bottom_left_junction_char or self.junction_char
+1594. 
+1595.     @bottom_left_junction_char.setter
+1596.     def bottom_left_junction_char(self, val: str) -> None:
+1597.         val = str(val)
+1598.         self._validate_option("bottom_left_junction_char", val)
+1599.         self._bottom_left_junction_char = val
+1600. 
+1601.     @property
+1602.     def format(self) -> bool:
+1603.         """Controls whether or not HTML tables are formatted to match styling options
+1604. 
+1605.         Arguments:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py (lines 1710-1785)
+
+<details>
+<summary>76 lines</summary>
+
+```
+1710.         elif style == TableStyle.MARKDOWN:
+1711.             self._set_markdown_style()
+1712.         elif style == TableStyle.ORGMODE:
+1713.             self._set_orgmode_style()
+1714.         elif style == TableStyle.DOUBLE_BORDER:
+1715.             self._set_double_border_style()
+1716.         elif style == TableStyle.SINGLE_BORDER:
+1717.             self._set_single_border_style()
+1718.         elif style == TableStyle.RST:
+1719.             self._set_rst_style()
+1720.         elif style == TableStyle.RANDOM:
+1721.             self._set_random_style()
+1722.         elif style != TableStyle.DEFAULT:
+1723.             msg = "Invalid pre-set style"
+1724.             raise ValueError(msg)
+1725. 
+1726.     def _set_orgmode_style(self) -> None:
+1727.         self.orgmode = True
+1728. 
+1729.     def _set_markdown_style(self) -> None:
+1730.         self.header = True
+1731.         self.border = True
+1732.         self._hrules = HRuleStyle.HEADER
+1733.         self.padding_width = 1
+1734.         self.left_padding_width = 1
+1735.         self.right_padding_width = 1
+1736.         self.vertical_char = "|"
+1737.         self.junction_char = "|"
+1738.         self._horizontal_align_char = ":"
+1739. 
+1740.     def _set_rst_style(self) -> None:
+1741.         self.header = True
+1742.         self.border = True
+1743.         self._hrules = HRuleStyle.ALL
+1744.         self.padding_width = 1
+1745.         self.left_padding_width = 1
+1746.         self.right_padding_width = 1
+1747.         self.vertical_char = "|"
+1748.         self.junction_char = "+"
+1749.         self.horizontal_char = "-"
+1750.         self._horizontal_align_char = None
+1751.         self.header_horizontal_char = "="
+1752. 
+1753.     def _set_default_style(self) -> None:
+1754.         self.header = True
+1755.         self.border = True
+1756.         self._hrules = HRuleStyle.FRAME
+1757.         self._vrules = VRuleStyle.ALL
+1758.         self.padding_width = 1
+1759.         self.left_padding_width = 1
+1760.         self.right_padding_width = 1
+1761.         self.vertical_char = "|"
+1762.         self.horizontal_char = "-"
+1763.         self._horizontal_align_char = None
+1764.         self.header_horizontal_char = None
+1765.         self.junction_char = "+"
+1766.         self._top_junction_char = None
+1767.         self._bottom_junction_char = None
+1768.         self._right_junction_char = None
+1769.         self._left_junction_char = None
+1770.         self._top_right_junction_char = None
+1771.         self._top_left_junction_char = None
+1772.         self._bottom_right_junction_char = None
+1773.         self._bottom_left_junction_char = None
+1774. 
+1775.     def _set_msword_style(self) -> None:
+1776.         self.header = True
+1777.         self.border = True
+1778.         self._hrules = HRuleStyle.NONE
+1779.         self.padding_width = 1
+1780.         self.left_padding_width = 1
+1781.         self.right_padding_width = 1
+1782.         self.vertical_char = "|"
+1783. 
+1784.     def _set_columns_style(self) -> None:
+1785.         self.header = True
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def _format_value|def _format_rows|def _stringify",
+  "path": "/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    def _format_value(self, field: str, value: Any) -> str:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    def _format_rows(self, rows: list[RowType]) -> list[list[str]]:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    def _stringify_hrule(
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    def _stringify_title(self, title: str, options: OptionsType) -> str:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    def _stringify_header(self, options: OptionsType) -> str:
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py:    def _stringify_row(self, row: list[str], options: OptionsType, hrule: str) -> str:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline test**
+
+$ docker exec bugbash-d5e6aa2c bash -lc 'cd /repo && python3 -m pytest tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite -xvs'
+
+<details>
+<summary>48 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-7.1.0, lazy-fixtures-1.4.0
+collecting ... collected 1 item
+
+tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite FAILED
+
+=================================== FAILURES ===================================
+_________ TestColumnFormattingfromDict.test_set_float_format_overwrite _________
+
+self = <test_prettytable.TestColumnFormattingfromDict object at 0x79d4072de800>
+city_data = +-----------+---------+------------+-----------------+
+| City name |   Area  | Population | Annual Rainfall |
++-------....90     |
+|   Perth   | 5386.00 | 1554769.00 |      869.40     |
++-----------+---------+------------+-----------------+
+
+        def test_set_float_format_overwrite(self, city_data: PrettyTable) -> None:
+            city_data.custom_format = {"Annual Rainfall": lambda f, v: f"'{v}'"}
+            city_data.float_format = "4.2"
+>           assert city_data.get_string() == """
+    +-----------+------+------------+-----------------+
+    | City name | Area | Population | Annual Rainfall |
+    +-----------+------+------------+-----------------+
+    |  Adelaide | 1295 |  1158259   |      600.50     |
+    |  Brisbane | 5905 |  1857594   |     1146.40     |
+    |   Darwin  | 112  |   120900   |     1714.70     |
+    |   Hobart  | 1357 |   205556   |      619.50     |
+    |   Sydney  | 2058 |  4336374   |     1214.80     |
+    | Melbourne | 1566 |  3806092   |      646.90     |
+    |   Perth   | 5386 |  1554769   |      869.40     |
+    +-----------+------+------------+-----------------+
+    """.strip()
+E   AssertionError: assert '+-----------...------------+' == '+-----------...------------+'
+E     
+E     - +-----------+------+------------+-----------------+
+E     + +-----------+---------+------------+-----------------+
+E     ?              +++
+E     - | City name | Area | Population | Annual Rainfall |
+E     + | City name |   Area  | Population | Annual Rainfall |
+E     ?              ++      +...
+E     
+E     ...Full output truncated (34 lines hidden), use '-vv' to show
+
+tests/test_prettytable.py:1169: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.08s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### 💬 Copilot
+
+The regression is confirmed; I’m patching the formatter so whole-number values keep their integer rendering under table-wide float formatting.
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py (lines 1880-1975)
+
+<details>
+<summary>96 lines</summary>
+
+```
+1880.                 f"Can't delete row at index {row_index}, "
+1881.                 f"table only has {len(self._rows)} rows"
+1882.             )
+1883.             raise IndexError(msg)
+1884.         del self._rows[row_index]
+1885.         del self._dividers[row_index]
+1886. 
+1887.     def add_divider(self) -> None:
+1888.         """Add a divider to the table"""
+1889.         if len(self._dividers) >= 1:
+1890.             self._dividers[-1] = True
+1891. 
+1892.     def add_column(
+1893.         self,
+1894.         fieldname: str,
+1895.         column: Sequence[Any],
+1896.         align: AlignType = "c",
+1897.         valign: VAlignType = "t",
+1898.     ) -> None:
+1899.         """Add a column to the table.
+1900. 
+1901.         Arguments:
+1902. 
+1903.         fieldname - name of the field to contain the new column of data
+1904.         column - column of data, should be a list with as many elements as the
+1905.         table has rows
+1906.         align - desired alignment for this column - "l" for left, "c" for centre and
+1907.             "r" for right
+1908.         valign - desired vertical alignment for new columns - "t" for top,
+1909.             "m" for middle and "b" for bottom"""
+1910. 
+1911.         if len(self._rows) in (0, len(column)):
+1912.             self._validate_align(align)
+1913.             self._validate_valign(valign)
+1914.             self._field_names.append(fieldname)
+1915.             self._align[fieldname] = align
+1916.             self._valign[fieldname] = valign
+1917.             for i in range(len(column)):
+1918.                 if len(self._rows) < i + 1:
+1919.                     self._rows.append([])
+1920.                     self._dividers.append(False)
+1921.                 self._rows[i].append(column[i])
+1922.         else:
+1923.             msg = (
+1924.                 f"Column length {len(column)} does not match number of rows "
+1925.                 f"{len(self._rows)}"
+1926.             )
+1927.             raise ValueError(msg)
+1928. 
+1929.     def add_autoindex(self, fieldname: str = "Index") -> None:
+1930.         """Add an auto-incrementing index column to the table.
+1931.         Arguments:
+1932.         fieldname - name of the field to contain the new column of data"""
+1933.         self._field_names.insert(0, fieldname)
+1934.         self._align[fieldname] = self._kwargs["align"] or "c"
+1935.         self._valign[fieldname] = self._kwargs["valign"] or "t"
+1936.         for i, row in enumerate(self._rows):
+1937.             row.insert(0, i + 1)
+1938. 
+1939.     def del_column(self, fieldname: str) -> None:
+1940.         """Delete a column from the table
+1941. 
+1942.         Arguments:
+1943. 
+1944.         fieldname - The field name of the column you want to delete."""
+1945. 
+1946.         if fieldname not in self._field_names:
+1947.             msg = (
+1948.                 "Can't delete column {!r} which is not a field name of this table."
+1949.                 " Field names are: {}".format(
+1950.                     fieldname, ", ".join(map(repr, self._field_names))
+1951.                 )
+1952.             )
+1953.             raise ValueError(msg)
+1954. 
+1955.         col_index = self._field_names.index(fieldname)
+1956.         del self._field_names[col_index]
+1957.         for row in self._rows:
+1958.             del row[col_index]
+1959. 
+1960.     def clear_rows(self) -> None:
+1961.         """Delete all rows from the table but keep the current field names"""
+1962. 
+1963.         self._rows = []
+1964.         self._dividers = []
+1965. 
+1966.     def clear(self) -> None:
+1967.         """Delete all rows and field names from the table, maintaining nothing but
+1968.         styling options"""
+1969. 
+1970.         self._rows = []
+1971.         self._dividers = []
+1972.         self._field_names = []
+1973.         self._widths = []
+1974. 
+1975.     ##############################
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py (lines 1070-1165)
+
+<details>
+<summary>96 lines</summary>
+
+```
+1070.         end - index of last data row to include in output PLUS ONE (list slice style)"""
+1071.         return self._end
+1072. 
+1073.     @end.setter
+1074.     def end(self, val: int) -> None:
+1075.         self._validate_option("end", val)
+1076.         self._end = val
+1077. 
+1078.     @property
+1079.     def sortby(self) -> str | None:
+1080.         """Name of field by which to sort rows
+1081. 
+1082.         Arguments:
+1083. 
+1084.         sortby - field name to sort by"""
+1085.         return self._sortby
+1086. 
+1087.     @sortby.setter
+1088.     def sortby(self, val: str | None) -> None:
+1089.         self._validate_option("sortby", val)
+1090.         self._sortby = val
+1091. 
+1092.     @property
+1093.     def reversesort(self) -> bool:
+1094.         """Controls direction of sorting (ascending vs descending)
+1095. 
+1096.         Arguments:
+1097. 
+1098.         reveresort - set to True to sort by descending order, or False to sort by
+1099.             ascending order"""
+1100.         return self._reversesort
+1101. 
+1102.     @reversesort.setter
+1103.     def reversesort(self, val: bool) -> None:
+1104.         self._validate_option("reversesort", val)
+1105.         self._reversesort = val
+1106. 
+1107.     @property
+1108.     def sort_key(self) -> Callable[[RowType], SupportsRichComparison]:
+1109.         """Sorting key function, applied to data points before sorting
+1110. 
+1111.         Arguments:
+1112. 
+1113.         sort_key - a function which takes one argument and returns something to be
+1114.         sorted"""
+1115.         return self._sort_key
+1116. 
+1117.     @sort_key.setter
+1118.     def sort_key(self, val: Callable[[RowType], SupportsRichComparison]) -> None:
+1119.         self._validate_option("sort_key", val)
+1120.         self._sort_key = val
+1121. 
+1122.     @property
+1123.     def row_filter(self) -> Callable[[RowType], bool]:
+1124.         """Filter function, applied to data points
+1125. 
+1126.         Arguments:
+1127. 
+1128.         row_filter - a function which takes one argument and returns a Boolean"""
+1129.         return self._row_filter
+1130. 
+1131.     @row_filter.setter
+1132.     def row_filter(self, val: Callable[[RowType], bool]) -> None:
+1133.         self._validate_option("row_filter", val)
+1134.         self._row_filter = val
+1135. 
+1136.     @property
+1137.     def header(self) -> bool:
+1138.         """Controls printing of table header with field names
+1139. 
+1140.         Arguments:
+1141. 
+1142.         header - print a header showing field names (True or False)"""
+1143.         return self._header
+1144. 
+1145.     @header.setter
+1146.     def header(self, val: bool) -> None:
+1147.         self._validate_option("header", val)
+1148.         self._header = val
+1149. 
+1150.     @property
+1151.     def use_header_width(self) -> bool:
+1152.         """Controls whether header is included in computing width
+1153. 
+1154.         Arguments:
+1155. 
+1156.         use_header_width - respect width of fieldname in header to calculate column
+1157.             width (True or False)
+1158.         """
+1159.         return self._use_header_width
+1160. 
+1161.     @use_header_width.setter
+1162.     def use_header_width(self, val: bool) -> None:
+1163.         self._validate_option("use_header_width", val)
+1164.         self._use_header_width = val
+1165.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py (lines 1975-2065)
+
+<details>
+<summary>91 lines</summary>
+
+```
+1975.     ##############################
+1976.     # MISC PUBLIC METHODS        #
+1977.     ##############################
+1978. 
+1979.     def copy(self) -> Self:
+1980.         import copy
+1981. 
+1982.         return copy.deepcopy(self)
+1983. 
+1984.     def get_formatted_string(self, out_format: str = "text", **kwargs) -> str:
+1985.         """Return string representation of specified format of table in current state.
+1986. 
+1987.         Arguments:
+1988.         out_format - resulting table format
+1989.         kwargs - passed through to function that performs formatting
+1990.         """
+1991.         if out_format == "text":
+1992.             return self.get_string(**kwargs)
+1993.         if out_format == "html":
+1994.             return self.get_html_string(**kwargs)
+1995.         if out_format == "json":
+1996.             return self.get_json_string(**kwargs)
+1997.         if out_format == "csv":
+1998.             return self.get_csv_string(**kwargs)
+1999.         if out_format == "latex":
+2000.             return self.get_latex_string(**kwargs)
+2001.         if out_format == "mediawiki":
+2002.             return self.get_mediawiki_string(**kwargs)
+2003.         if out_format == "rst":
+2004.             return self.get_rst_string(**kwargs)
+2005. 
+2006.         msg = (
+2007.             f"Invalid format {out_format}. "
+2008.             "Must be one of: text, html, json, csv, latex, mediawiki or rst"
+2009.         )
+2010.         raise ValueError(msg)
+2011. 
+2012.     ##############################
+2013.     # MISC PRIVATE METHODS       #
+2014.     ##############################
+2015. 
+2016.     def _format_value(self, field: str, value: Any) -> str:
+2017.         if isinstance(value, int) and not isinstance(value, bool):
+2018.             if field in self._int_format:
+2019.                 return (f"%{self._int_format[field]}d") % value
+2020.             elif field in self._float_format:
+2021.                 return (f"%{self._float_format[field]}f") % float(value)
+2022.         elif isinstance(value, float) and field in self._float_format:
+2023.             return (f"%{self._float_format[field]}f") % value
+2024. 
+2025.         formatter = self._custom_format.get(field, (lambda f, v: str(v)))
+2026.         return formatter(field, value)
+2027. 
+2028.     def _compute_table_width(self, options) -> int:
+2029.         if options["vrules"] == VRuleStyle.FRAME:
+2030.             table_width = 2
+2031.         elif options["vrules"] == VRuleStyle.ALL:
+2032.             table_width = 1
+2033.         else:
+2034.             table_width = 0
+2035.         per_col_padding = sum(self._get_padding_widths(options))
+2036.         for index, fieldname in enumerate(self.field_names):
+2037.             if not options["fields"] or (
+2038.                 options["fields"] and fieldname in options["fields"]
+2039.             ):
+2040.                 table_width += self._widths[index] + per_col_padding + 1
+2041.         return table_width
+2042. 
+2043.     def _compute_widths(self, rows: list[list[str]], options: OptionsType) -> None:
+2044.         if options["header"] and options["use_header_width"]:
+2045.             widths = [_get_size(field)[0] for field in self._field_names]
+2046.         else:
+2047.             widths = len(self.field_names) * [0]
+2048. 
+2049.         for row in rows:
+2050.             for index, value in enumerate(row):
+2051.                 fieldname = self.field_names[index]
+2052.                 if (
+2053.                     value == "None"
+2054.                     and (none_val := self.none_format.get(fieldname)) is not None
+2055.                 ):
+2056.                     value = none_val
+2057.                 if fieldname in self.max_width:
+2058.                     widths[index] = max(
+2059.                         widths[index],
+2060.                         min(_get_size(value)[0], self.max_width[fieldname]),
+2061.                     )
+2062.                 else:
+2063.                     widths[index] = max(widths[index], _get_size(value)[0])
+2064.                 if fieldname in self.min_width:
+2065.                     widths[index] = max(widths[index], self.min_width[fieldname])
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py (lines 760-930)
+
+<details>
+<summary>171 lines</summary>
+
+```
+760.     def _validate_all_field_names(self, name, val):
+761.         try:
+762.             for x in val:
+763.                 self._validate_field_name(name, x)
+764.         except AssertionError:
+765.             msg = "Fields must be a sequence of field names"
+766.             raise ValueError(msg)
+767. 
+768.     def _validate_single_char(self, name, val):
+769.         try:
+770.             assert _str_block_width(val) == 1
+771.         except AssertionError:
+772.             msg = f"Invalid value for {name}. Must be a string of length 1."
+773.             raise ValueError(msg)
+774. 
+775.     def _validate_attributes(self, name, val):
+776.         try:
+777.             assert isinstance(val, dict)
+778.         except AssertionError:
+779.             msg = "Attributes must be a dictionary of name/value pairs"
+780.             raise TypeError(msg)
+781. 
+782.     ##############################
+783.     # ATTRIBUTE MANAGEMENT       #
+784.     ##############################
+785.     @property
+786.     def rows(self) -> list[RowType]:
+787.         return self._rows[:]
+788. 
+789.     @property
+790.     def dividers(self) -> list[bool]:
+791.         return self._dividers[:]
+792. 
+793.     @property
+794.     def xhtml(self) -> bool:
+795.         """Print <br/> tags if True, <br> tags if False"""
+796.         return self._xhtml
+797. 
+798.     @xhtml.setter
+799.     def xhtml(self, val: bool) -> None:
+800.         self._validate_option("xhtml", val)
+801.         self._xhtml = val
+802. 
+803.     @property
+804.     def none_format(self) -> dict[str, str | None]:
+805.         return self._none_format
+806. 
+807.     @none_format.setter
+808.     def none_format(self, val: str | dict[str, str | None] | None):
+809.         """Representation of None values:
+810. 
+811.         Arguments:
+812. 
+813.         val - The alternative representation to be used for None values
+814.         """
+815.         if isinstance(val, str):
+816.             for field in self._field_names:
+817.                 self._none_format[field] = None
+818.             self._validate_none_format(val)
+819.             for field in self._field_names:
+820.                 self._none_format[field] = val
+821.         elif isinstance(val, dict) and val:
+822.             for field, fval in val.items():
+823.                 self._validate_none_format(fval)
+824.                 self._none_format[field] = fval
+825.         else:
+826.             self._none_format.clear()
+827. 
+828.     @property
+829.     def field_names(self) -> list[str]:
+830.         """List or tuple of field names
+831. 
+832.         When setting field_names, if there are already field names the new list
+833.         of field names must be the same length. Columns are renamed and row data
+834.         remains unchanged."""
+835.         return self._field_names
+836. 
+837.     @field_names.setter
+838.     def field_names(self, val: Sequence[Any]) -> None:
+839.         val = cast("list[str]", [str(x) for x in val])
+840.         self._validate_option("field_names", val)
+841.         old_names = None
+842.         if self._field_names:
+843.             old_names = self._field_names[:]
+844.         self._field_names = val
+845. 
+846.         self._column_specific_args()
+847. 
+848.         if self._align and old_names:
+849.             for old_name, new_name in zip(old_names, val):
+850.                 self._align[new_name] = self._align[old_name]
+851.             for old_name in old_names:
+852.                 if old_name not in self._align:
+853.                     self._align.pop(old_name)
+854.         elif self._align:
+855.             for field_name in self._field_names:
+856.                 self._align[field_name] = self._align[BASE_ALIGN_VALUE]
+857.         else:
+858.             self.align = "c"
+859.         if self._valign and old_names:
+860.             for old_name, new_name in zip(old_names, val):
+861.                 self._valign[new_name] = self._valign[old_name]
+862.             for old_name in old_names:
+863.                 if old_name not in self._valign:
+864.                     self._valign.pop(old_name)
+865.         else:
+866.             self.valign = "t"
+867. 
+868.     def _align_callback(self, field_name, old_value, new_value):
+869.         """Callback to call validators if dict attrs are modified.
+870. 
+871.         This callback is triggered when a field is modified from align dict and
+872.         calls the validator for the new value.
+873. 
+874.         Arguments:
+875.             field_name: Name of the field being modified
+876.             old_value: Previous value (unused)
+877.             new_value: New value (unused)
+878. 
+879.         """
+880.         self._validate_align(new_value)
+881. 
+882.     @property
+883.     def align(self) -> dict[str, AlignType]:
+884.         """Controls alignment of fields
+885.         Arguments:
+886. 
+887.         align - alignment, one of "l", "c", or "r" """
+888.         return self._align
+889. 
+890.     @align.setter
+891.     def align(self, val: AlignType | dict[str, AlignType] | None) -> None:
+892.         if isinstance(val, str):
+893.             if not self._field_names:
+894.                 self._align = {BASE_ALIGN_VALUE: val}
+895.             else:
+896.                 for field in self._field_names:
+897.                     self._align[field] = val
+898.         elif isinstance(val, dict) and val:
+899.             for field, fval in val.items():
+900.                 self._align[field] = fval
+901.         elif self._field_names:
+902.             for field in self._field_names:
+903.                 self._align[field] = "c"
+904.         else:
+905.             self._align = {BASE_ALIGN_VALUE: "c"}
+906. 
+907.     def _valign_callback(self, field_name, old_value, new_value):
+908.         """Callback to call validators if dict attrs are modified.
+909. 
+910.         This callback is triggered when a field is modified from valign dict
+911.         and calls the validator for the new value.
+912. 
+913.         Arguments:
+914.             field_name: Name of the field being modified
+915.             old_value: Previous value (unused)
+916.             new_value: New value (unused)
+917. 
+918.         """
+919.         self._validate_valign(new_value)
+920. 
+921.     @property
+922.     def valign(self) -> dict[str, VAlignType]:
+923.         """Controls vertical alignment of fields
+924.         Arguments:
+925. 
+926.         valign - vertical alignment, one of "t", "m", or "b" """
+927.         return self._valign
+928. 
+929.     @valign.setter
+930.     def valign(self, val: VAlignType | dict[str, VAlignType] | None) -> None:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py\n@@\n     def _format_value(self, field: str, value: Any) -> str:\n         if isinstance(value, int) and not isinstance(value, bool):\n             if field in self._int_format:\n                 return (f\"%{self._int_format[field]}d\") % value\n-            elif field in self._float_format:\n-                return (f\"%{self._float_format[field]}f\") % float(value)\n         elif isinstance(value, float) and field in self._float_format:\n             return (f\"%{self._float_format[field]}f\") % value\n \n         formatter = self._custom_format.get(field, (lambda f, v: str(v)))\n         return formatter(field, value)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 1m 9s</sub>
+
+### 💬 Copilot
+
+The fix is in; I’m running the project’s test coverage against it now.
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### ✅ `bash`
+
+**Run prettytable tests in container**
+
+$ docker exec bugbash-d5e6aa2c bash -lc 'cd /repo && python3 -m pytest tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite -xvs && python3 -m pytest -q'
+
+<details>
+<summary>16 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-7.1.0, lazy-fixtures-1.4.0
+collecting ... collected 1 item
+
+tests/test_prettytable.py::TestColumnFormattingfromDict::test_set_float_format_overwrite PASSED
+
+============================== 1 passed in 0.03s ===============================
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 64%]
+........................................................................ [ 86%]
+..............................................                           [100%]
+334 passed in 0.65s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 19s</sub>
+
+### ✅ `sql`
+
+**Mark todo done**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Mark todo done",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'fix-float-format-regression';"
+}
+```
+
+</details>
+
+```
+1 row(s) updated.
+```
+
+
+---
+
+<sub>⏱️ 1m 19s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-prettytable-numeric_format_fallback-data_handling-aca6664a_goldeneye_6b9w1vi1/repo && git --no-pager diff
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+index ad72b28..dd735ee 100644
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -2017,8 +2017,6 @@ class PrettyTable:
+         if isinstance(value, int) and not isinstance(value, bool):
+             if field in self._int_format:
+                 return (f"%{self._int_format[field]}d") % value
+-            elif field in self._float_format:
+-                return (f"%{self._float_format[field]}f") % float(value)
+         elif isinstance(value, float) and field in self._float_format:
+             return (f"%{self._float_format[field]}f") % value
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 25s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `src/prettytable/prettytable.py`: table-wide `float_format` no longer forces integer values through float formatting, so whole-number columns stay as `42` and `1158259` while real float values still render with the requested precision.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
